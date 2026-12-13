@@ -722,6 +722,29 @@
   html[data-theme="dark"] .keu-date-input:focus { border-color:rgba(46,232,160,0.5); background:rgba(255,255,255,0.12); box-shadow:0 0 0 3px rgba(46,232,160,0.12); }
   html[data-theme="dark"] .keu-date-clear { background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:var(--text3); }
   html[data-theme="dark"] .keu-date-clear:hover { color:var(--coral); border-color:rgba(255,107,135,0.4); background:rgba(255,107,135,0.10); }
+
+  /* ── WEEKLY REPORT (Sabtu – Jumat) ── */
+  .wk-nav { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .wk-nav-btn { background:rgba(255,255,255,0.60); border:1px solid rgba(37,99,235,0.20); border-radius:8px; color:var(--text2); font-family:inherit; font-size:11.5px; font-weight:600; padding:5px 11px; cursor:pointer; transition:all .15s; white-space:nowrap; }
+  .wk-nav-btn:hover { border-color:rgba(37,99,235,0.45); color:var(--accent); background:rgba(37,99,235,0.08); }
+  .wk-nav-label { font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; padding:0 2px; }
+  .wk-progress-bg { height:10px; background:rgba(37,99,235,0.14); border-radius:10px; overflow:hidden; }
+  .wk-progress-fill { height:100%; border-radius:10px; transition:width .5s ease; }
+  .wk-note { font-size:11px; color:var(--text3); margin-top:8px; line-height:1.45; }
+  .wk-day-table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  .wk-day-table th { padding:6px 6px; text-align:left; font-size:9.5px; font-weight:700; color:#2d2b5a; text-transform:uppercase; letter-spacing:0.06em; border-bottom:1px solid rgba(37,99,235,0.15); white-space:nowrap; }
+  .wk-day-table td { padding:5px 6px; color:var(--text2); border-bottom:1px solid rgba(37,99,235,0.07); white-space:nowrap; }
+  .wk-day-table tbody tr:last-child td { border-bottom:none; }
+  .wk-day-table td.tr { text-align:right; font-variant-numeric:tabular-nums; }
+  .wk-day-table th.tr { text-align:right; }
+  .wk-badge { display:inline-block; font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; }
+  .wk-badge-ok { background:rgba(22,163,74,0.14); color:var(--green); border:1px solid rgba(22,163,74,0.30); }
+  .wk-badge-low { background:rgba(225,29,90,0.12); color:var(--coral); border:1px solid rgba(225,29,90,0.28); }
+  .wk-badge-empty { background:rgba(255,255,255,0.07); color:var(--text3); border:1px solid rgba(37,99,235,0.15); }
+  html[data-theme="dark"] .wk-nav-btn { background:rgba(255,255,255,0.07); border-color:rgba(255,255,255,0.14); color:var(--text2); }
+  html[data-theme="dark"] .wk-nav-btn:hover { border-color:rgba(46,232,160,0.4); color:var(--accent); background:rgba(46,232,160,0.10); }
+  html[data-theme="dark"] .wk-day-table th { color:var(--text2); border-bottom-color:rgba(255,255,255,0.12); }
+  html[data-theme="dark"] .wk-day-table td { border-bottom-color:rgba(255,255,255,0.07); }
 </style>
 </head>
 <body>
@@ -903,6 +926,73 @@
       <div class="kpi-label">Delivery Delivered <span style="font-size:9px;color:var(--text3)">(per No.SJ)</span></div>
       <div class="kpi-value kv-amber"><span id="kpi-delivered">—</span></div>
       <div class="kpi-foot">dalam proses</div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION: LAPORAN MINGGUAN ═══ -->
+  <div class="section-label">📅 Laporan Mingguan — Sabtu s/d Jumat</div>
+
+  <div class="row row-1" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <span>Pendapatan Paid berdasarkan Tgl Payment</span>
+        <div class="wk-nav">
+          <button class="wk-nav-btn" onclick="wkShift(-1)">◀ Minggu lalu</button>
+          <span class="wk-nav-label" id="wk-label">—</span>
+          <button class="wk-nav-btn" onclick="wkShift(1)">Minggu depan ▶</button>
+          <button class="wk-nav-btn" onclick="wkToday()">Minggu Ini</button>
+        </div>
+      </div>
+
+      <div class="kpi-row" style="margin-bottom:16px;">
+        <div class="kpi-card">
+          <div class="kpi-label">Pendapatan minggu</div>
+          <div class="kpi-value kv-green" style="font-size:20px;"><span id="wk-rev">—</span></div>
+          <div class="kpi-foot" id="wk-rev-foot">Paid · tgl payment</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Serapan target mingguan</div>
+          <div class="kpi-value kv-blue"><span id="wk-pct">—</span><span class="kpi-unit">%</span></div>
+          <div class="kpi-foot" id="wk-pct-foot">target Rp 120 jt</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Hari capai target</div>
+          <div class="kpi-value kv-amber"><span id="wk-hari">—</span><span class="kpi-unit">/ 7</span></div>
+          <div class="kpi-foot">target harian Rp 20 jt</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Rata-rata per hari</div>
+          <div class="kpi-value" style="font-size:20px;"><span id="wk-avg">—</span></div>
+          <div class="kpi-foot" id="wk-best">hari terbaik —</div>
+        </div>
+      </div>
+
+      <div class="row row-2-1" style="margin-bottom:0;">
+        <div>
+          <div class="card-title" style="margin-bottom:10px;">Pendapatan harian vs target Rp 20 jt</div>
+          <div class="chart-wrap" style="height:250px;">
+            <canvas id="wkDailyChart" role="img" aria-label="Pendapatan harian dalam minggu terpilih"></canvas>
+          </div>
+        </div>
+        <div>
+          <div class="card-title" style="margin-bottom:10px;">Rincian harian</div>
+          <div class="wk-progress-bg" style="margin-bottom:10px;"><div class="wk-progress-fill" id="wk-progress" style="width:0%;background:var(--green)"></div></div>
+          <table class="wk-day-table">
+            <thead><tr><th>Hari</th><th class="tr">Pendapatan</th><th class="tr">% Target</th><th>Status</th></tr></thead>
+            <tbody id="wk-day-body"></tbody>
+          </table>
+          <div class="wk-note" id="wk-note">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row row-1" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title">Tren pendapatan mingguan vs target Rp 120 jt <span style="font-size:11px;color:var(--text3);font-weight:400;">(8 minggu terakhir)</span></div>
+      <div class="chart-wrap" style="height:230px;">
+        <canvas id="wkTrendChart" role="img" aria-label="Tren pendapatan mingguan"></canvas>
+      </div>
     </div>
   </div>
 
@@ -1726,6 +1816,7 @@ async function syncSalesData(isAuto){
     RAW = data;
     recomputeCounts();
     refreshDropdowns();
+    wkUserNavigated = false;   // jump the weekly report to the freshest data week
     render();
     const now = new Date();
     const ts = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
@@ -2535,6 +2626,246 @@ function clearBestPriceFilter() {
   renderBestPriceRanking(window._lastRows);
 }
 
+// ─────────────────────────────────────────────────────────────────────────
+// WEEKLY REPORT — Sabtu s/d Jumat
+// Revenue = SUM(Net Diterima) of rows whose Payment Status is "Paid",
+// grouped by their Tgl Payment (column V) — not by the delivery date.
+// ─────────────────────────────────────────────────────────────────────────
+const WEEK_TARGET  = 120000000;   // target mingguan
+const DAILY_TARGET = 20000000;    // target harian
+const WK_DOW = ['Sab','Min','Sen','Sel','Rab','Kam','Jum'];
+let weekAnchor = null;            // any Date inside the displayed week
+let wkUserNavigated = false;      // true once the user moves the week manually
+
+const wkLabelPlugin = {
+  id:'wkDataLabel',
+  afterDatasetsDraw(chart){
+    const ds = chart.data.datasets[0];
+    if (!ds) return;
+    const meta = chart.getDatasetMeta(0);
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.font = '600 10px Inter, sans-serif';
+    ctx.textBaseline = 'bottom';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isDarkMode ? 'rgba(255,255,255,0.78)' : '#1e1b3a';
+    meta.data.forEach((bar, i) => {
+      const v = ds.data[i];
+      if (!v) return;
+      ctx.fillText(fmtShort(v), bar.x, bar.y - 4);
+    });
+    ctx.restore();
+  }
+};
+
+const wkIso = dt => dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+const wkAdd = (dt, n) => { const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); d.setDate(d.getDate()+n); return d; };
+const wkFmtShort = dt => dt.getDate()+'/'+String(dt.getMonth()+1).padStart(2,'0');
+const wkFmtLong  = dt => dt.getDate()+' '+DP_MONTHS_ID[dt.getMonth()].slice(0,3)+' '+dt.getFullYear();
+function wkStart(dt){
+  const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  d.setDate(d.getDate() - ((d.getDay()+1) % 7));   // Sab=0, Min=1, ... Jum=6
+  return d;
+}
+
+// Offtaker / material / dokumen filters apply. The dashboard date filter does
+// not — the weekly report carries its own period navigation.
+function getWeeklyBaseRows(){
+  const selOft = ddSelected['dd-offtaker'];
+  const selMat = ddSelected['dd-material'];
+  return RAW.filter(r=>{
+    if (selOft.size>0 && !selOft.has(r[1])) return false;
+    if (selMat.size>0 && !selMat.has(r[2])) return false;
+    if (currentDocFilter !== 'all' && getDocStatus(r) !== currentDocFilter) return false;
+    return true;
+  });
+}
+
+// Map "YYYY-MM-DD" (tgl payment) -> revenue, Paid rows only.
+function buildPaidByPayDate(rows){
+  const map = {};
+  const noDateSJ = new Set();
+  let noDateAmt = 0;
+  rows.forEach(r=>{
+    if (r[18] !== 'Paid') return;
+    const amt = r[14] || 0;
+    if (!r[24]) {
+      noDateSJ.add(r[17] || ((r[0]||'')+'|'+(r[1]||'')));
+      noDateAmt += amt;
+      return;
+    }
+    map[r[24]] = (map[r[24]]||0) + amt;
+  });
+  return { map, noDate: noDateSJ.size, noDateAmt };
+}
+
+function wkSumRange(map, startDt, days){
+  let sum = 0;
+  for (let i=0;i<days;i++) sum += (map[wkIso(wkAdd(startDt,i))] || 0);
+  return sum;
+}
+
+function wkShift(dir){
+  if (!weekAnchor) weekAnchor = wkStart(new Date());
+  weekAnchor = wkAdd(wkStart(weekAnchor), dir*7);
+  wkUserNavigated = true;
+  renderWeeklyReport();
+}
+function wkToday(){ weekAnchor = wkStart(new Date()); wkUserNavigated = true; renderWeeklyReport(); }
+
+function renderWeeklyReport(){
+  const el = id => document.getElementById(id);
+  if (!el('wk-label')) return;
+
+  const rows = getWeeklyBaseRows();
+  const { map, noDate, noDateAmt } = buildPaidByPayDate(rows);
+
+  if (!weekAnchor || !wkUserNavigated) {
+    const payDates = Object.keys(map).sort();
+    weekAnchor = wkStart(payDates.length ? new Date(payDates[payDates.length-1]+'T00:00:00') : new Date());
+  }
+  const start = wkStart(weekAnchor);
+  const end = wkAdd(start, 6);
+
+  el('wk-label').textContent = wkFmtLong(start) + ' – ' + wkFmtLong(end);
+
+  // ── daily sums for the displayed week ──
+  const dayRev = [];
+  let weekTotal = 0, bestVal = -1, bestIdx = 0, hitDays = 0;
+  for (let i=0;i<7;i++){
+    const v = map[wkIso(wkAdd(start,i))] || 0;
+    dayRev.push(v);
+    weekTotal += v;
+    if (v > bestVal) { bestVal = v; bestIdx = i; }
+    if (v >= DAILY_TARGET) hitDays++;
+  }
+  const wkPct = WEEK_TARGET>0 ? weekTotal/WEEK_TARGET*100 : 0;
+  const gap = weekTotal - WEEK_TARGET;
+
+  // ── KPI cards ──
+  el('wk-rev').textContent = fmtRpShort(weekTotal);
+  el('wk-rev-foot').textContent = fmtRp(weekTotal);
+  el('wk-pct').textContent = wkPct.toFixed(1);
+  el('wk-pct').style.color = wkPct >= 100 ? 'var(--green)' : (wkPct >= 60 ? 'var(--amber)' : 'var(--coral)');
+  el('wk-pct-foot').textContent = gap >= 0
+    ? 'surplus ' + fmtRpShort(gap) + ' dari target'
+    : 'kurang ' + fmtRpShort(-gap) + ' dari Rp 120 jt';
+  el('wk-hari').textContent = hitDays;
+  el('wk-avg').textContent = fmtRpShort(weekTotal/7);
+  el('wk-best').textContent = bestVal > 0
+    ? 'hari terbaik: ' + WK_DOW[bestIdx] + ' (' + fmtRpShort(bestVal) + ')'
+    : 'belum ada pembayaran';
+
+  const prog = el('wk-progress');
+  if (prog) {
+    prog.style.width = Math.min(wkPct,100).toFixed(1) + '%';
+    prog.style.background = wkPct >= 100 ? 'var(--green)' : (wkPct >= 60 ? 'var(--amber)' : 'var(--coral)');
+  }
+
+  // ── daily breakdown table ──
+  const bodyHtml = dayRev.map((v,i)=>{
+    const dt = wkAdd(start, i);
+    const p = DAILY_TARGET>0 ? v/DAILY_TARGET*100 : 0;
+    const badge = v <= 0
+      ? '<span class="wk-badge wk-badge-empty">—</span>'
+      : v >= DAILY_TARGET
+        ? '<span class="wk-badge wk-badge-ok">✓ Tercapai</span>'
+        : '<span class="wk-badge wk-badge-low">Kurang</span>';
+    return `<tr>
+      <td style="font-weight:600">${WK_DOW[i]} <span style="color:var(--text3);font-weight:400">${wkFmtShort(dt)}</span></td>
+      <td class="tr" style="color:var(--accent);font-weight:600">${v>0?fmtRpShort(v):'—'}</td>
+      <td class="tr">${v>0?p.toFixed(0)+'%':'—'}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('') + `<tr style="border-top:1px solid rgba(37,99,235,0.18)">
+      <td style="font-weight:700">Total minggu</td>
+      <td class="tr" style="font-weight:700;color:var(--green)">${fmtRpShort(weekTotal)}</td>
+      <td class="tr" style="font-weight:700">${wkPct.toFixed(0)}%</td>
+      <td>${weekTotal>=WEEK_TARGET?'<span class="wk-badge wk-badge-ok">✓ Target</span>':'<span class="wk-badge wk-badge-low">Belum</span>'}</td>
+    </tr>`;
+  el('wk-day-body').innerHTML = bodyHtml;
+
+  el('wk-note').innerHTML = noDate > 0
+    ? `⚠️ ${noDate} SJ berstatus Paid tanpa Tgl Payment (${fmtRpShort(noDateAmt)}) tidak ikut dihitung karena tidak punya tanggal bayar.`
+    : 'Semua SJ Paid sudah punya Tgl Payment — angka di atas lengkap.';
+
+  // ── charts ──
+  const axisTickColor = isDarkMode ? 'rgba(255,255,255,0.4)' : '#1e1b3a';
+  const axisGridColor = isDarkMode ? 'rgba(255,255,255,0.06)' : 'rgba(37,99,235,0.08)';
+  const barOk = isDarkMode ? 'rgba(46,232,160,0.80)' : 'rgba(22,163,74,0.80)';
+  const barLow = isDarkMode ? 'rgba(255,107,135,0.75)' : 'rgba(225,29,90,0.70)';
+  const lineTarget = isDarkMode ? 'rgba(255,197,61,0.95)' : 'rgba(217,119,6,0.95)';
+
+  destroyChart('wkDaily');
+  charts['wkDaily'] = new Chart(document.getElementById('wkDailyChart'), {
+    type:'bar',
+    plugins:[wkLabelPlugin],
+    data:{
+      labels: dayRev.map((v,i)=>WK_DOW[i]+' '+wkFmtShort(wkAdd(start,i))),
+      datasets:[
+        { type:'bar', label:'Pendapatan', data:dayRev,
+          backgroundColor: dayRev.map(v=> v>=DAILY_TARGET ? barOk : barLow),
+          borderRadius:5, maxBarThickness:52 },
+        { type:'line', label:'Target harian (Rp 20 jt)', data:new Array(7).fill(DAILY_TARGET),
+          borderColor: lineTarget, borderWidth:2, borderDash:[6,4], pointRadius:0, fill:false }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, layout:{padding:{top:12}},
+      plugins:{
+        legend:{ display:true, position:'top', labels:{ boxWidth:10, boxHeight:10, font:{size:10.5}, color:axisTickColor } },
+        tooltip:{ callbacks:{ label: ctx => ' '+ctx.dataset.label+': '+fmtRp(ctx.parsed.y) } }
+      },
+      scales:{
+        y:{ beginAtZero:true, grid:{color:axisGridColor}, ticks:{ color:axisTickColor, font:{size:10}, callback:v=>fmtShort(v) } },
+        x:{ grid:{display:false}, ticks:{ color:axisTickColor, font:{size:10.5} } }
+      }
+    }
+  });
+
+  // ── weekly trend (8 weeks ending at the displayed week) ──
+  const wkLabels = [], wkData = [];
+  for (let k=7;k>=0;k--){
+    const ws = wkAdd(start, -7*k);
+    wkLabels.push(wkFmtShort(ws)+'–'+wkFmtShort(wkAdd(ws,6)));
+    wkData.push(wkSumRange(map, ws, 7));
+  }
+
+  destroyChart('wkTrend');
+  charts['wkTrend'] = new Chart(document.getElementById('wkTrendChart'), {
+    type:'bar',
+    data:{
+      labels: wkLabels,
+      datasets:[
+        { type:'bar', label:'Pendapatan minggu', data:wkData,
+          backgroundColor: wkData.map(v=> v>=WEEK_TARGET ? barOk : barLow),
+          borderRadius:5, maxBarThickness:56 },
+        { type:'line', label:'Target mingguan (Rp 120 jt)', data:new Array(8).fill(WEEK_TARGET),
+          borderColor: lineTarget, borderWidth:2, borderDash:[6,4], pointRadius:0, fill:false }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, layout:{padding:{top:12}},
+      onHover:(evt, els)=>{ evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+      onClick:(evt, els)=>{
+        if (!els.length) return;
+        // jump the report to the clicked week (8 bars, oldest first)
+        weekAnchor = wkAdd(start, -7*(7 - els[0].index));
+        wkUserNavigated = true;
+        renderWeeklyReport();
+      },
+      plugins:{
+        legend:{ display:true, position:'top', labels:{ boxWidth:10, boxHeight:10, font:{size:10.5}, color:axisTickColor } },
+        tooltip:{ callbacks:{ label: ctx => ' '+ctx.dataset.label+': '+fmtRp(ctx.parsed.y) } }
+      },
+      scales:{
+        y:{ beginAtZero:true, grid:{color:axisGridColor}, ticks:{ color:axisTickColor, font:{size:10}, callback:v=>fmtShort(v) } },
+        x:{ grid:{display:false}, ticks:{ color:axisTickColor, font:{size:10.5} } }
+      }
+    }
+  });
+}
+
 function render() {
   const rows = getFilteredRows();
 
@@ -2874,6 +3205,8 @@ function render() {
     html+='</tbody></table>';
     document.getElementById('payTable').innerHTML=html;
   }
+
+  renderWeeklyReport();
 }
 
 
